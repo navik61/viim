@@ -300,6 +300,11 @@ impl Prohlizec {
             }
             return;
         }
+        self.nastav_seznam(seznam, index);
+    }
+
+    /// Nahradí seznam souborů (nová generace, prázdná cache) a načte obrázek `index`.
+    fn nastav_seznam(self: &Rc<Self>, seznam: Vec<PathBuf>, index: usize) {
         self.generace.set(self.generace.get() + 1);
         self.sdilene
             .generace
@@ -313,6 +318,28 @@ impl Prohlizec {
         self.nastav_i(index);
         self.smer.set(1);
         self.nacti_aktualni();
+    }
+
+    /// Klávesa `d`: aktuální obrázek přesune do koše a ukáže další.
+    fn smaz_aktualni(self: &Rc<Self>) {
+        let n = self.pocet();
+        if n == 0 {
+            return;
+        }
+        let i = self.i.get();
+        let cesta = self.cesta(i);
+        if let Err(e) = gio::File::for_path(&cesta).trash(gio::Cancellable::NONE) {
+            eprintln!("viim: {} se nepodařilo smazat: {e}", cesta.display());
+            return;
+        }
+        let mut seznam = self.soubory.borrow().clone();
+        seznam.remove(i);
+        if seznam.is_empty() {
+            self.okno.close();
+            return;
+        }
+        let index = i.min(seznam.len() - 1);
+        self.nastav_seznam(seznam, index);
     }
 
     fn nastav_i(&self, i: usize) {
@@ -343,6 +370,24 @@ impl Prohlizec {
                 });
             }
             Err(e) => eprintln!("viim: noctalia-schemes: {e}"),
+        }
+    }
+
+    /// Klávesa `w`: nastavit aktuální obrázek jako tapetu (`panel --tapeta-nastav`).
+    fn nastav_tapetu(&self) {
+        let cesta = self.cesta(self.i.get());
+        match Command::new("panel")
+            .arg("--tapeta-nastav")
+            .arg(&cesta)
+            .stdin(Stdio::null())
+            .spawn()
+        {
+            Ok(mut dite) => {
+                std::thread::spawn(move || {
+                    let _ = dite.wait();
+                });
+            }
+            Err(e) => eprintln!("viim: panel: {e}"),
         }
     }
 
@@ -794,6 +839,8 @@ impl Prohlizec {
             Key::b | Key::B => self.krok(-1),
             Key::s | Key::S => self.prepni_prezentaci(),
             Key::c | Key::C => self.nastav_schema(),
+            Key::w | Key::W => self.nastav_tapetu(),
+            Key::d | Key::D => self.smaz_aktualni(),
             Key::o => self.dialog(false),
             Key::O => self.dialog(true),
             Key::Left => p.posun(-sirka * krok, 0.0),
