@@ -71,6 +71,8 @@ Supported formats: PNG, JPEG, WebP, GIF (first frame), BMP, TIFF, SVG.
 
 Environment variables:
 - `VIIM_AMD=0`: don't force rendering on an AMD GPU (see *How it works*).
+- `GSK_RENDERER`: GTK renderer; `viim` sets `gl`, your own value takes
+  precedence.
 - `VIIM_DEBUG=1`: print the cursor position on scroll and the size of every new
   texture.
 - `VIIM_SKRIPT="n n b q"`: test hook, "presses" the given keys after display
@@ -133,6 +135,8 @@ displayed, `2` invalid arguments.
   rendering is forced onto the AMD GPU (`VK_DRIVER_FILES`,
   `__EGL_VENDOR_LIBRARY_FILENAMES`) so the dGPU can sleep. Only when an AMD GPU
   is present and the variables aren't set; `VIIM_AMD=0` disables it.
+- **Renderer:** OpenGL (`GSK_RENDERER=gl`), because GTK's Vulkan renderer
+  occasionally prints a `VK_SUBOPTIMAL_KHR` warning.
 
 Constants (`src/okno.rs`): `OSTROST`, `KROK_ZOOM` (1.2), `KROK_POSUN` (10 %),
 `PODIL` (0.9), `CACHE_BAJTY` (768 MB), `PRACANTU` (2); `src/nacitani.rs`:

@@ -143,6 +143,13 @@ fn main() -> ExitCode {
         }
     }
 
+    // Vulkan renderer GTK občas vypisuje VK_SUBOPTIMAL_KHR (swapchain po změně okna),
+    // OpenGL ne. Vlastní GSK_RENDERER uživatele má přednost.
+    if std::env::var_os("GSK_RENDERER").is_none() {
+        // SAFETY: zatím běží jen jedno vlákno
+        unsafe { std::env::set_var("GSK_RENDERER", "gl") };
+    }
+
     glib::set_prgname(Some(args.app_id.as_str())); // app-id pro niri window-rule
     let app = gtk::Application::builder()
         .flags(gio::ApplicationFlags::NON_UNIQUE)

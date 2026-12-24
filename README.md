@@ -69,6 +69,8 @@ Podporované formáty: PNG, JPEG, WebP, GIF (první snímek), BMP, TIFF, SVG.
 
 Proměnné prostředí:
 - `VIIM_AMD=0`: nevynucovat vykreslování na AMD GPU (viz *Jak to funguje*).
+- `GSK_RENDERER`: renderer GTK; `viim` nastavuje `gl`, vlastní hodnota má
+  přednost.
 - `VIIM_DEBUG=1`: výpis polohy kurzoru při scrollu a velikosti každé nové
   textury (`textura: soubor ŠxV (MB)`).
 - `VIIM_SKRIPT="n n b q"`: testovací háček, po zobrazení „stiskne“ zadané
@@ -130,6 +132,8 @@ zobrazit, `2` chybné argumenty.
   vynutí vykreslování na AMD (`VK_DRIVER_FILES`,
   `__EGL_VENDOR_LIBRARY_FILENAMES`), aby se dGPU mohla uspat. Jen když AMD GPU v
   systému je a proměnné nejsou nastavené; `VIIM_AMD=0` to vypne.
+- **Renderer:** OpenGL (`GSK_RENDERER=gl`), protože Vulkan renderer GTK občas
+  vypisuje varování `VK_SUBOPTIMAL_KHR`.
 
 Konstanty (`src/okno.rs`): `OSTROST`, `KROK_ZOOM` (1,2), `KROK_POSUN` (10 %),
 `PODIL` (0,9), `CACHE_BAJTY` (768 MB), `PRACANTU` (2); `src/nacitani.rs`:
